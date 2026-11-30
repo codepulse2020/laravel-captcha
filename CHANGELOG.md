@@ -2,7 +2,7 @@
 
 All notable changes to `laravel-captcha` will be documented in this file.
 
-## [Unreleased]
+## 2.0.0 - 2026-11-30
 
 ### Added
 - Support Laravel 13 (requires PHP 8.3+).
