@@ -1,66 +1,54 @@
 {
-    "name": "haosheng0211/laravel-captcha",
+    "name": "codepulse2020/laravel-captcha",
     "description": "A Laravel package providing unified captcha verification with support for reCAPTCHA, Turnstile, and hCaptcha",
-    "keywords": [
-        "MrJin",
-        "laravel",
-        "laravel-captcha"
-    ],
-    "homepage": "https://github.com/haosheng0211/laravel-captcha",
+    "type": "library",
     "license": "MIT",
-    "authors": [
-        {
-            "name": "Mr.Jin",
-            "email": "haosheng0211@gmail.com",
-            "role": "Developer"
-        }
+    "keywords": [
+        "laravel",
+        "captcha",
+        "recaptcha",
+        "turnstile",
+        "hcaptcha"
     ],
     "require": {
         "php": "^8.2",
-        "spatie/laravel-package-tools": "^1.16",
-        "illuminate/contracts": "^10.0||^11.0||^12.0"
+        "guzzlehttp/guzzle": "^7.5",
+        "laravel/framework": "^10.0|^11.0|^12.0|^13.0",
+        "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
         "laravel/pint": "^1.14",
-        "nunomaduro/collision": "^8.8",
-        "orchestra/testbench": "^10.0.0||^9.0.0||^8.0.0",
-        "pestphp/pest": "^2.0||^3.0||^4.0",
-        "pestphp/pest-plugin-arch": "^2.0||^3.0||^4.0",
-        "pestphp/pest-plugin-laravel": "^2.0||^3.0||^4.0",
-        "spatie/laravel-ray": "^1.35"
+        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+        "pestphp/pest": "^2.0|^3.0|^4.0"
     },
     "autoload": {
         "psr-4": {
-            "MrJin\\Captcha\\": "src/"
+            "CodePulse2020\\Captcha\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "MrJin\\Captcha\\Tests\\": "tests/",
-            "Workbench\\App\\": "workbench/app/"
+            "CodePulse2020\\Captcha\\Tests\\": "tests/"
         }
     },
     "scripts": {
-        "post-autoload-dump": "@composer run prepare",
-        "prepare": "@php vendor/bin/testbench package:discover --ansi",
-        "test": "vendor/bin/pest",
-        "test-coverage": "vendor/bin/pest --coverage",
-        "format": "vendor/bin/pint"
+        "test": "pest",
+        "test-coverage": "pest --coverage",
+        "format": "pint"
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "pestphp/pest-plugin": true,
-            "phpstan/extension-installer": true
+            "pestphp/pest-plugin": true
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "MrJin\\Captcha\\CaptchaServiceProvider"
+                "CodePulse2020\\Captcha\\CaptchaServiceProvider"
             ],
             "aliases": {
-                "Captcha": "MrJin\\Captcha\\Facades\\Captcha"
+                "Captcha": "CodePulse2020\\Captcha\\Facades\\Captcha"
             }
         }
     },

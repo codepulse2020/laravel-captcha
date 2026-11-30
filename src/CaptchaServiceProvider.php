@@ -1,6 +1,6 @@
 <?php
 
-namespace MrJin\Captcha;
+namespace CodePulse2020\Captcha;
 
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;

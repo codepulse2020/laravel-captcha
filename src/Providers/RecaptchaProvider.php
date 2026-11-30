@@ -1,59 +1,57 @@
 <?php
 
-namespace MrJin\Captcha\Providers;
+namespace CodePulse2020\Captcha\Providers;
 
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
-use MrJin\Captcha\Contracts\CaptchaProviderInterface;
 
-class RecaptchaProvider implements CaptchaProviderInterface
+class RecaptchaProvider extends AbstractProvider
 {
-    protected string $siteKey;
-
-    protected string $secretKey;
-
     protected string $version;
 
     protected float $score;
 
     public function __construct(array $config)
     {
-        throw_unless($config['site_key'] ?? null, InvalidArgumentException::class, 'Recaptcha provider is missing [site_key].');
-        throw_unless($config['secret_key'] ?? null, InvalidArgumentException::class, 'Recaptcha provider is missing [secret_key].');
+        parent::__construct($config);
 
-        $this->siteKey = $config['site_key'];
-        $this->secretKey = $config['secret_key'];
-        $this->version = $config['version'] ?? 'v2';
-        $this->score = $config['score'] ?? 0.5;
+        $version = strtolower((string) ($config['version'] ?? 'v2'));
+        $score = $config['score'] ?? 0.5;
+
+        throw_unless(
+            in_array($version, ['v2', 'v3'], true),
+            InvalidArgumentException::class,
+            "Recaptcha provider has an invalid [version] [{$version}]. Supported: v2, v3.",
+        );
+
+        throw_unless(
+            is_numeric($score) && $score >= 0 && $score <= 1,
+            InvalidArgumentException::class,
+            'Recaptcha provider [score] must be a number between 0 and 1.',
+        );
+
+        $this->version = $version;
+        $this->score = (float) $score;
     }
 
-    public function verify(string $token, ?string $ip = null): bool
+    protected function name(): string
     {
-        if (empty($token)) {
-            return false;
-        }
+        return 'Recaptcha';
+    }
 
-        try {
-            $response = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', array_filter([
-                'secret' => $this->secretKey,
-                'response' => $token,
-                'remoteip' => $ip,
-            ]));
-        } catch (ConnectionException) {
-            return false;
-        }
+    protected function endpoint(): string
+    {
+        return 'https://www.google.com/recaptcha/api/siteverify';
+    }
 
-        $data = $response->json();
+    protected function supportsAction(): bool
+    {
+        return $this->version === 'v3';
+    }
 
-        if (! ($data['success'] ?? false)) {
-            return false;
-        }
-
-        if ($this->version === 'v3') {
-            return ($data['score'] ?? 0) >= $this->score;
-        }
-
-        return true;
+    protected function passes(array $data): bool
+    {
+        // v2 的回應沒有 score。
+        return $this->version === 'v2'
+            || (isset($data['score']) && $data['score'] >= $this->score);
     }
 }

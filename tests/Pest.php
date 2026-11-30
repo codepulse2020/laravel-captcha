@@ -1,5 +1,5 @@
 <?php
 
-use MrJin\Captcha\Tests\TestCase;
+use CodePulse2020\Captcha\Tests\TestCase;
 
 uses(TestCase::class)->in(__DIR__);

@@ -3,9 +3,9 @@
 // 檔案位置：tests/Unit/Providers/TurnstileProviderTest.php
 // 執行指令：vendor/bin/pest --filter=TurnstileProviderTest
 
+use CodePulse2020\Captcha\Providers\TurnstileProvider;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use MrJin\Captcha\Providers\TurnstileProvider;
 
 function makeTurnstileProvider(array $overrides = []): TurnstileProvider
 {
@@ -73,10 +73,17 @@ it('returns false when connection fails', function () {
     expect($result)->toBeFalse();
 });
 
-it('throws exception when site_key is missing', function () {
-    new TurnstileProvider(['secret_key' => 'test']);
-})->throws(InvalidArgumentException::class, 'Turnstile provider is missing [site_key].');
+it('does not require site_key', function () {
+    expect(new TurnstileProvider(['secret_key' => 'test']))->toBeInstanceOf(TurnstileProvider::class);
+});
 
 it('throws exception when secret_key is missing', function () {
     new TurnstileProvider(['site_key' => 'test']);
 })->throws(InvalidArgumentException::class, 'Turnstile provider is missing [secret_key].');
+
+it('checks the action', function () {
+    Http::fake(['*' => Http::response(['success' => true, 'action' => 'login'])]);
+
+    expect(makeTurnstileProvider()->verify('token', null, 'login'))->toBeTrue()
+        ->and(makeTurnstileProvider()->verify('token', null, 'register'))->toBeFalse();
+});

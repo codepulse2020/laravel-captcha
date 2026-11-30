@@ -1,9 +1,9 @@
 <?php
 
-namespace MrJin\Captcha\Tests;
+namespace CodePulse2020\Captcha\Tests;
 
+use CodePulse2020\Captcha\CaptchaServiceProvider;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use MrJin\Captcha\CaptchaServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 class TestCase extends Orchestra
@@ -13,7 +13,7 @@ class TestCase extends Orchestra
         parent::setUp();
 
         Factory::guessFactoryNamesUsing(
-            fn (string $modelName) => 'MrJin\\Captcha\\Database\\Factories\\'.class_basename($modelName).'Factory'
+            fn (string $modelName) => 'CodePulse2020\\Captcha\\Database\\Factories\\'.class_basename($modelName).'Factory'
         );
     }
 

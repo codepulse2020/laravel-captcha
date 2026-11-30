@@ -1,8 +1,8 @@
 <?php
 
-namespace MrJin\Captcha\Contracts;
+namespace CodePulse2020\Captcha\Contracts;
 
 interface CaptchaProviderInterface
 {
-    public function verify(string $token, ?string $ip = null): bool;
+    public function verify(string $token, ?string $ip = null, ?string $action = null): bool;
 }

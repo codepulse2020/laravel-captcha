@@ -16,7 +16,7 @@
     backupStaticProperties="false"
 >
     <testsuites>
-        <testsuite name="MrJin Test Suite">
+        <testsuite name="Captcha Test Suite">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

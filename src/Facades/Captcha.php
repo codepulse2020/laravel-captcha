@@ -1,16 +1,18 @@
 <?php
 
-namespace MrJin\Captcha\Facades;
+namespace CodePulse2020\Captcha\Facades;
 
+use CodePulse2020\Captcha\CaptchaManager;
+use CodePulse2020\Captcha\Contracts\CaptchaProviderInterface;
 use Illuminate\Support\Facades\Facade;
-use MrJin\Captcha\CaptchaManager;
-use MrJin\Captcha\Contracts\CaptchaProviderInterface;
 
 /**
  * @method static CaptchaProviderInterface driver(?string $driver = null)
- * @method static bool verify(string $token, ?string $ip = null)
+ * @method static bool verify(string $token, ?string $ip = null, ?string $action = null)
  * @method static bool isEnabled()
  * @method static string getDefaultDriver()
+ * @method static array getSupportedDrivers()
+ * @method static CaptchaManager extend(string $driver, \Closure $callback)
  *
  * @see CaptchaManager
  */

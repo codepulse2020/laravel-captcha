@@ -3,9 +3,9 @@
 // 檔案位置：tests/Unit/Providers/HcaptchaProviderTest.php
 // 執行指令：vendor/bin/pest --filter=HcaptchaProviderTest
 
+use CodePulse2020\Captcha\Providers\HcaptchaProvider;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use MrJin\Captcha\Providers\HcaptchaProvider;
 
 function makeHcaptchaProvider(array $overrides = []): HcaptchaProvider
 {
@@ -73,10 +73,14 @@ it('returns false when connection fails', function () {
     expect($result)->toBeFalse();
 });
 
-it('throws exception when site_key is missing', function () {
-    new HcaptchaProvider(['secret_key' => 'test']);
-})->throws(InvalidArgumentException::class, 'Hcaptcha provider is missing [site_key].');
+it('does not require site_key', function () {
+    expect(new HcaptchaProvider(['secret_key' => 'test']))->toBeInstanceOf(HcaptchaProvider::class);
+});
 
 it('throws exception when secret_key is missing', function () {
     new HcaptchaProvider(['site_key' => 'test']);
 })->throws(InvalidArgumentException::class, 'Hcaptcha provider is missing [secret_key].');
+
+it('does not support action', function () {
+    makeHcaptchaProvider()->verify('token', null, 'login');
+})->throws(InvalidArgumentException::class, 'does not support [action]');

@@ -1,13 +1,14 @@
 <?php
 
-namespace MrJin\Captcha;
+namespace CodePulse2020\Captcha;
 
+use CodePulse2020\Captcha\Contracts\CaptchaProviderInterface;
+use CodePulse2020\Captcha\Providers\HcaptchaProvider;
+use CodePulse2020\Captcha\Providers\NullProvider;
+use CodePulse2020\Captcha\Providers\RecaptchaProvider;
+use CodePulse2020\Captcha\Providers\TurnstileProvider;
 use Illuminate\Support\Manager;
 use InvalidArgumentException;
-use MrJin\Captcha\Contracts\CaptchaProviderInterface;
-use MrJin\Captcha\Providers\HcaptchaProvider;
-use MrJin\Captcha\Providers\RecaptchaProvider;
-use MrJin\Captcha\Providers\TurnstileProvider;
 
 class CaptchaManager extends Manager implements CaptchaProviderInterface
 {
@@ -15,7 +16,7 @@ class CaptchaManager extends Manager implements CaptchaProviderInterface
 
     public function getSupportedDrivers(): array
     {
-        return $this->supportedDrivers;
+        return array_values(array_unique([...$this->supportedDrivers, ...array_keys($this->customCreators)]));
     }
 
     public function getDefaultDriver(): string
@@ -38,18 +39,44 @@ class CaptchaManager extends Manager implements CaptchaProviderInterface
         return new HcaptchaProvider($this->getProviderConfig('hcaptcha'));
     }
 
+    /**
+     * 未設定、留空或無法辨識的值一律視為啟用，避免設定失誤導致驗證被關閉。
+     */
     public function isEnabled(): bool
     {
-        return $this->config->get('captcha.enabled', true);
-    }
+        $enabled = $this->config->get('captcha.enabled');
 
-    public function verify(string $token, ?string $ip = null): bool
-    {
-        if (! $this->isEnabled()) {
+        if ($enabled === null || $enabled === '') {
             return true;
         }
 
-        return $this->driver()->verify($token, $ip);
+        return filter_var($enabled, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
+    }
+
+    /**
+     * @param  string|null  $driver
+     * @return CaptchaProviderInterface
+     */
+    public function driver($driver = null)
+    {
+        if ($this->isEnabled()) {
+            return parent::driver($driver);
+        }
+
+        $driver ??= $this->getDefaultDriver();
+
+        throw_unless(
+            in_array($driver, $this->getSupportedDrivers(), true),
+            InvalidArgumentException::class,
+            "Driver [{$driver}] not supported.",
+        );
+
+        return new NullProvider;
+    }
+
+    public function verify(string $token, ?string $ip = null, ?string $action = null): bool
+    {
+        return $this->driver()->verify($token, $ip, $action);
     }
 
     protected function getProviderConfig(string $name): array
@@ -58,6 +85,6 @@ class CaptchaManager extends Manager implements CaptchaProviderInterface
 
         throw_unless($config, InvalidArgumentException::class, "Captcha provider [{$name}] is not configured.");
 
-        return $config;
+        return $config + ['hostnames' => $this->config->get('captcha.hostnames') ?? []];
     }
 }
